@@ -1,157 +1,65 @@
 # AGENTS.md
 
-## Project Philosophy
+## Purpose
 
-This project uses AI-assisted development to translate human-authored game design specifications into maintainable Nintendo DS homebrew applications.
+Build a maintainable, asset-centric desktop studio for AI-assisted Nintendo DS homebrew development. Games use ordinary C/C++ and the established BlocksDS SDK. The studio is optional tooling, not a required runtime or a new language.
 
-Prioritize correctness, readability, maintainability, and reproducibility over implementation speed.
+## Read before changing code
 
-The resulting source code must be understandable and maintainable by human developers.
+- ARCHITECTURE.md: component boundaries and technical decisions.
+- STUDIO.md: desktop studio behavior.
+- ASSETS.md: asset formats, provenance and conversion rules.
+- TESTING.md: acceptance gates and evidence.
+- ROADMAP.md: current milestone and deferred work.
+- GDD.md: template; an individual game's approved specification governs gameplay.
 
-## Target Platform
+Check scoped AGENTS.md files before working in their directories. Treat proposed designs as proposals, not claims of existing functionality. When instructions conflict with observed implementation, report the discrepancy.
 
-- Nintendo DS and Nintendo DSi.
-- Target original Nintendo DS hardware unless otherwise specified.
-- 4 MiB main RAM budget.
-- Dual 256×192 displays.
-- Support physical controls and touchscreen input where appropriate.
-- Emulator compatibility does not establish physical hardware compatibility.
+## Toolchain and target
 
-## Toolchain
+- Target original Nintendo DS (4 MiB main RAM, two 256×192 screens); DSi in DS mode unless explicitly requested otherwise.
+- Use BlocksDS, libnds, and the standard SDK build infrastructure. Prefer NightFox's Lib for suitable 2D features and Maxmod for audio where justified.
+- Use idiomatic C or C++ for console code. Desktop tooling is not restricted to the console language.
+- Consult installed headers, working SDK examples and official documentation before using unfamiliar APIs: https://blocksds.skylyrac.net/docs/ and https://github.com/blocksds/sdk.
+- NightFox's Lib reference: https://github.com/knightfox75/nds_nflib.
+- Pin compatible toolchain and dependency versions once selected. Do not invent APIs or silently substitute bare-metal implementations when a dependency is unavailable.
+- Do not bypass SDK abstractions or implement existing library features without a documented technical justification.
 
-- BlocksDS.
-- libnds.
-- NightFox's Lib for 2D graphics where appropriate.
-- Maxmod for audio where appropriate.
-- Standard C or C++.
-- Use the official SDK build infrastructure.
+## Engineering standards
 
-Do not implement functionality already provided by established libraries without a documented technical justification.
+- Prefer clear identifiers, small cohesive functions, explicit ownership and simple interfaces.
+- Avoid obfuscated expressions, unnecessary macros, premature optimization and speculative framework code.
+- Separate game rules and simulation from rendering, input, audio, asset loading and platform code.
+- Keep game logic host-testable where practical. Keep platform-specific code behind narrow, documented boundaries.
+- Use data-driven content when it makes iteration easier; do not create a general-purpose engine without a requirement.
+- Account for main RAM and VRAM separately. Respect sprite, tile, palette, background and audio constraints. Avoid unbounded allocation in gameplay loops.
+- Preserve existing behavior unless a requirement explicitly changes it.
+- Prefer ordinary editable files and established formats over proprietary project formats.
+- Keep the game build independent of the desktop GUI and AI services.
 
-Do not replace the SDK with bare-metal implementations to work around missing dependencies.
+## Assets and licensing
 
-## Documentation
+Preserve original assets, record their origin and license, and generate DS-ready outputs reproducibly. Validate dimensions, palette and target format before conversion. Do not import material with unclear redistribution rights into a public repository or distributable ROM. Follow ASSETS.md. Do not silently overwrite source art or user edits.
 
-Consult the following authoritative references:
+## Working with requirements
 
-- https://blocksds.skylyrac.net/docs/
-- https://github.com/blocksds/sdk
-- https://github.com/knightfox75/nds_nflib
+The approved game specification defines intended behavior; source and tests establish current behavior. Chat transcripts are not authoritative unless their decisions have been incorporated into the repository.
 
-Consult documentation, installed headers, and working examples before using unfamiliar APIs.
+For each task:
+1. Inspect existing code, relevant requirements and constraints.
+2. Identify the smallest useful change and its acceptance criteria.
+3. Implement and validate incrementally.
+4. Update affected documentation and tests.
+5. Report actual results, assumptions, defects and untested behavior.
 
-Never invent library functions, hardware capabilities, or API behavior.
+Make reversible assumptions for minor ambiguities and document them. Escalate decisions that change product scope, public interfaces, data formats, licensing or hardware targets. Do not rewrite requirements to make a failing implementation appear correct.
 
-## Source of Truth
+## Validation
 
-- `GDD.md` — Game design and functional requirements.
-- `ARCHITECTURE.md` — Technical architecture and subsystem boundaries.
-- `assets/manifest.json` — Asset definitions and metadata.
-- `TESTING.md` — Acceptance criteria and validation procedures.
-- Source code — Current implementation.
+Host tests, cross-compilation, emulator execution and physical hardware execution are distinct evidence levels. A successful build or boot is not proof that gameplay works. Exercise actual physical-button and touchscreen paths in emulation where applicable. Never claim a test passed unless performed; report unavailable tools as blocked or not run.
 
-If the implementation conflicts with the design document, identify the discrepancy rather than silently changing the requirements.
+## Git and completion
 
-## Coding Standards
+Keep changes scoped and reviewable. Do not commit credentials, transient artifacts or generated binaries by default. Do not rewrite history, publish releases or push without authorization. Preserve existing historical files unless removal is explicitly requested.
 
-- Write readable, idiomatic C or C++.
-- Use descriptive identifiers.
-- Prefer small, cohesive functions.
-- Organize source files by responsibility.
-- Avoid unnecessary macros, metaprogramming, and clever abstractions.
-- Document non-obvious behavior and hardware limitations.
-- Avoid magic numbers.
-- Follow the established formatting conventions.
-- Do not optimize prematurely.
-- Do not introduce direct hardware register access when a suitable library API exists.
-
-## Architecture
-
-Separate the following responsibilities:
-
-- Game state and simulation.
-- Rendering.
-- Input.
-- Audio.
-- Asset management.
-- User interface.
-- Platform-specific functionality.
-
-Keep core gameplay logic independent of Nintendo DS hardware where practical, allowing native host-side testing.
-
-Prefer data-driven definitions for maps, characters, dialogue, abilities, and other game content.
-
-Avoid creating a general-purpose game engine unless explicitly requested.
-
-## Assets
-
-- Use documented, machine-readable asset formats.
-- Preserve original source assets.
-- Generate platform-specific assets through reproducible conversion procedures.
-- Maintain attribution and license information.
-- Do not introduce assets with unknown redistribution rights.
-- Validate dimensions, palettes, formats, and memory requirements.
-- Maintain compatibility with external asset editing tools.
-
-Generated assets must be reproducible from their source files.
-
-## Hardware Constraints
-
-- Account for RAM and VRAM usage separately.
-- Respect sprite, palette, background, and audio hardware limitations.
-- Avoid unnecessary dynamic allocation during gameplay.
-- Use hardware-accelerated graphics where practical.
-- Keep frame timing and input processing consistent.
-- Document significant resource consumption.
-
-Do not assume desktop execution characteristics apply to Nintendo DS hardware.
-
-## Testing
-
-Test changes at the following levels where applicable:
-
-1. Native host-side game logic.
-2. Cross-compilation using BlocksDS.
-3. Emulator execution.
-4. Physical hardware execution.
-
-A successful build does not establish functional correctness.
-
-A successful boot does not establish gameplay correctness.
-
-Host-side tests do not establish correct hardware integration.
-
-Never claim a test passed unless it was actually performed.
-
-## Development Workflow
-
-- Inspect relevant existing code and documentation before implementation.
-- Implement changes in small, coherent increments.
-- Preserve existing functionality unless explicitly instructed otherwise.
-- Avoid unrelated refactoring.
-- Update relevant documentation when behavior changes.
-- Run available build and regression tests after modifications.
-- Identify unresolved defects and unverified behavior.
-
-When requirements are ambiguous, prefer reversible implementation decisions and document material assumptions.
-
-## Version Control
-
-- Keep changes narrowly scoped.
-- Use descriptive commit messages.
-- Do not commit temporary files, credentials, or unnecessary build artifacts.
-- Do not rewrite repository history without explicit authorization.
-- Do not publish releases or push changes without authorization.
-
-## Definition of Done
-
-A task is complete when:
-
-- The implementation satisfies the specified requirements.
-- The source code is readable and maintainable.
-- The project builds using the documented toolchain.
-- Available relevant tests pass.
-- Documentation reflects the implementation.
-- Untested behavior and known limitations are explicitly identified.
-
-Do not conceal failures or substitute a successful compilation for functional validation.
+A task is complete when its acceptance criteria are met, relevant tests actually run are reported, documentation is accurate, and remaining limitations are disclosed. A blocked implementation is not a completed feature.
